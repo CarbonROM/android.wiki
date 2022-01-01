@@ -1,5 +1,3 @@
-# Building and Running the Emulator (Cuttlefish)
-
 ## What is Cuttlefish and what does it have to do with the emulator?
 
 Google publishes a quick-start guide for Cuttlefish in AOSP. Carbon adapts this process for emulator builds: https://source.android.com/setup/create/cuttlefish
