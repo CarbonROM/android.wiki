@@ -18,21 +18,9 @@ Cuttlefish has a few host dependencies in order to run. Mostly this is a network
 
 PLEASE NOTE: On ALL system types, you MUST run `sudo systemctl enable --now cuttlefish-common.service` after installing, and a reboot will probably be required for the kernel modules to load.
 
-### Ubuntu
+Note: For arch, the `cuttlefish-common` package can be found [in the AUR](https://aur.archlinux.org/packages/cuttlefish-common-git/). This will install all the needed dependencies. A reboot may be required for the appropriate kernel modules to load.
 
-If you are on Ubuntu, run `acloud setup --host` from the `prebuilts` directory. (Tip: `lunch`ing a target will add this binary to your PATH). This should prompt as appropriate and following the instructions will setup the host for Cuttlefish.
-
-### Debian-based
-
-`lunch` a Carbon emulator target, [as detailed below](#Lunch targets), and run `m acloud`. This will build the Debian-based host compatible `acloud-dev` binary. Then run `acloud setup --host` from the `prebuilts` directory. (Tip: `lunch`ing a target will add this binary to your PATH). This should prompt as appropriate and following the instructions will setup the host for Cuttlefish.
-
-### Arch-based
-
-Google doesn't support Arch-based systems with Cuttlefish. Docker _technically_ works but it is complex to manage for most workflows. Carbon has extended their `acloud` tool used for Cuttlefish to support Arch-based systems. This requires compiling it in the source code tree with `m acloud`. It can be ran with `acloud-dev`. Please note that the command `acloud` will work, but it will not be the Carbon-specific version and it will refuse to work on Arch.
-
-First, install the `cuttlefish-common-git` package [from the AUR](https://aur.archlinux.org/packages/cuttlefish-common-git/). This will install all the needed dependencies. A reboot may be required for the appropriate kernel modules to load.
-
-Then `lunch` a Carbon emulator target, [as detailed below](#Lunch targets), and run `m acloud`. This will build the Debian-based host compatible `acloud-dev` binary. Then run `acloud setup --host` from the `prebuilts` directory. (Tip: `lunch`ing a target will add this binary to your PATH). This should prompt as appropriate and following the instructions will setup the host for Cuttlefish.
+Run `emu init`. (Tip: `build/envsetup.sh` will add this binary to the PATH). This should prompt as appropriate and following the instructions will setup the host for Cuttlefish.
 
 ## Building the emulator
 
@@ -56,30 +44,37 @@ Simply put, `arm` processors were phased out before Cuttlefish was created. Goog
 
 ## Running the emulator
 
-The `acloud-dev` binary is the primary controller for Cuttlefish machines. It has a good `--help` output, and there exists a "quick-start" guide on it [in the AOSP tree](https://android.googlesource.com/platform/tools/acloud/+/refs/heads/master/README.md). When `acloud-dev create` is ran, it will open a VNC viewer after the device boots. `adb` should automatically work for the Cuttlefish device as well. It will also output the logs to files and output the paths. If the VNC screen is black, try to click near where the status bar would be and drag it down as if opening the quick settings drawer, this should cause the screen to refresh and appear.
+The `emu` command is the primary controller for Carbon Cuttlefish machines. It has a good `--help` output that explains the options available. When `emu start` is ran, it will open a VNC viewer after the device boots. `adb` should automatically work for the Cuttlefish device as well. It will also output the logs to files and output the paths. If the VNC screen is black, click somewhere on the screen, this should cause the screen to refresh and appear.
 
 ```
 . build/envsetup.sh
 lunch carbon_emulator_<arch>-userdebug
-acloud-dev create --local-image --local-instance <options>
+emu start
 ```
 
-A typical invocation might look like this:
+Here is the `--help` output of `emu`:
 
 ```
-acloud-dev create --local-instance --local-image --gpu -v --hw-property cpu:6,resolution:1080x1920,dpi:420,memory:4g
+emu [global options] (init|start|stop) [command options]
+
+Wrapper script to make Cuttlefish easy to run. Must run "emu init" once per host before "emu start" will work.
+The simplest usage is just "emu start". It uses sane defaults. Once the emulator boots, a VNC viewer should appear. Closing this VNC viewer will not stop the emulator.
+To stop the emulator, just run "emu stop". The init and stop commands do not have any options.
+
+Global options
+
+--help,-h     Show this help message and exit.
+--verbose,-v   Enables verbose output.
+
+"start" command options
+
+--formfactor,--ff,-f  Set a predefined form factor for the emulated device. Options are "phone", "tablet", and "desktop". This option is overridden with --dpi and --resolution. Defaults to "phone".
+--resolution,--res,-r Set the emulated device's screen resolution. Typically used with --dpi. Use of this option will override --formfactor.
+--dpi,-d      Set the emulated device's screen DPI. Typcially used with --resolution. Use of this option will override --formfactor.
+--cores,--cpu,-c      Set the emulator's allocated number of CPU cores. Defaults to "4".
+--memory,--mem,-m     Set the emulator's allocated memory. Defaults to "4g".
 ```
-
-Some options you may be interested in:
-
-`--gpu` should auto detect the GPU and allow acceleration inside the VM.
-
-`-v` is for verbosity.
-
-If `acloud-dev --help` doesn't give the output you're looking for, check out `launch_cvd --help`. All of the `launch_cvd` commands can be passed in to `acloud` via `--launch-args`. For example, to have a kernel TTY console, use `acloud-dev <options> --launch-args='--console=true'
-
-`--hw-property` is pretty self-explanatory from the example. The `cpu`, `resolution`, `dpi`, and `memory` can be changed at will.
 
 ## Stopping the emulator
 
-Once you're done and want to clean up the VMs, it's as simple as running `acloud-dev delete --local-only`
+Once you're done and want to clean up the VMs, it's as simple as running `emu stop`
